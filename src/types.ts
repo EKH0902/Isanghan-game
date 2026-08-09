@@ -13,9 +13,10 @@ export interface Piece {
 export type BoardGrid = (Piece | null)[][];
 
 export enum AILevel {
-  RANDOM = 1,
-  EVAL = 2,
-  MINIMAX = 3,
+  UGAMIN = 1,
+  NORMAL = 2,
+  HARD = 3,
+  VERY_HARD = 4,
 }
 
 export enum AIPersonality {
@@ -35,6 +36,11 @@ export enum CheatType {
   IGNORE_CHECK = 5,      // 6.5 Ignore check state
   SWAP_POSITIONS = 6,    // 6.6 Swap positions of 2 pieces
   TURN_SKIP = 7,         // 6.7 Skip player turn / extra move
+  KING_SHIELD = 8,       // 6.8 Spawn protective firewall barriers around AI King
+  MIND_CONTROL = 9,      // 6.9 Brainwash player piece into AI piece
+  ALL_PAWN_PROMOTION = 10, // 6.10 Mass-promote all AI pawns into Queens
+  BLACK_HOLE = 11,       // 6.11 Erase player pieces in a 2x2 area
+  QUANTUM_CLONE = 12,    // 6.12 Create quantum clones of AI pieces
 }
 
 export interface MoveRecord {

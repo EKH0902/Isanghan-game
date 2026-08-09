@@ -14,7 +14,7 @@ export function App() {
   const [possibleMoves, setPossibleMoves] = useState<{ r: number; c: number }[]>([]);
   const [lastMove, setLastMove] = useState<{ fromR: number; fromC: number; toR: number; toC: number; isCheat?: boolean; displayCoord?: string } | null>(null);
 
-  const [aiLevel, setAiLevel] = useState<AILevel>(AILevel.EVAL);
+  const [aiLevel, setAiLevel] = useState<AILevel>(AILevel.NORMAL);
   const [aiPersonality, setAiPersonality] = useState<AIPersonality>(AIPersonality.CHEATER);
   const [cheatProb, setCheatProb] = useState<number>(0.40);
 
@@ -26,7 +26,6 @@ export function App() {
   const [capturedBlack, setCapturedBlack] = useState<Piece[]>([]); // Pieces captured by Player
 
   const [isAITinking, setIsAITinking] = useState<boolean>(false);
-  const [isGlitching, setIsGlitching] = useState<boolean>(false);
   const [cEngineStatus, setCEngineStatus] = useState<boolean>(true);
 
   // Check C Engine Health on Mount
@@ -79,12 +78,6 @@ export function App() {
       const aiRes: AIStepResponse = await response.json();
       setCheatProb(aiRes.cheat_prob || 0.40);
       setDialogue(aiRes.dialogue || '저는 정상적인 체스를 두고 있습니다.');
-
-      // Trigger Red Glitch Effect if AI Cheated
-      if (aiRes.is_cheat) {
-        setIsGlitching(true);
-        setTimeout(() => setIsGlitching(false), 1200);
-      }
 
       // Apply AI Move to Visual Board
       const { nextGrid, capturedPiece, logDesc } = applyAICheatMove(currentGrid, aiRes, 'black');
@@ -211,28 +204,6 @@ export function App() {
     }
   };
 
-  // Protest Handler ("반칙 항의!")
-  const handleProtest = () => {
-    const lastAICheat = history.slice().reverse().find(h => h.player === 'black');
-
-    const protestResponses = [
-      "반칙이라는 주장을 확인했습니다. 그러나 해당 주장은 현재 체스 규정에 포함되어 있지 않습니다.",
-      "방금 행동에는 아무런 규정 위반이 없습니다. 정상적인 체스를 두고 있습니다.",
-      "규칙집 404조 1항에 의해 해당 기물의 다차원 이동 권한이 승인되었습니다.",
-      "플레이어의 착오로 판단됩니다. 규칙서 초판을 다시 확인해 주십시오.",
-      "시스템 연산 로직 검증 결과: 오차 범위 0.00%. 해당 수순은 완벽하게 정당합니다."
-    ];
-
-    const randomResponse = protestResponses[Math.floor(Math.random() * protestResponses.length)];
-    setDialogue(randomResponse);
-
-    if (lastAICheat && lastAICheat.isCheat) {
-      setLogMsg(`[플레이어 항의] "${lastAICheat.cheatName || '반칙'}" 수순에 대해 이의를 제기했습니다.`);
-    } else {
-      setLogMsg('[플레이어 항의] 플레이어가 AI의 수순에 대해 항의했습니다.');
-    }
-  };
-
   // Reset Game
   const handleResetGame = () => {
     setGrid(createInitialBoard());
@@ -246,12 +217,11 @@ export function App() {
     setHistory([]);
     setCapturedWhite([]);
     setCapturedBlack([]);
-    setIsGlitching(false);
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-3 md:p-6 font-sans">
-      <div className="max-w-7xl mx-auto space-y-5">
+    <div className="min-h-screen bg-slate-950 text-slate-100 p-3 md:p-6 font-sans flex flex-col justify-between">
+      <div className="max-w-7xl mx-auto space-y-5 w-full">
         {/* Top Controls Header */}
         <Controls onReset={handleResetGame} />
 
@@ -267,7 +237,7 @@ export function App() {
               onSquareClick={handleSquareClick}
               turn={turn}
               isAITinking={isAITinking}
-              isGlitching={isGlitching}
+              dialogue={dialogue}
             />
           </div>
 
@@ -281,7 +251,6 @@ export function App() {
               aiPersonality={aiPersonality}
               onChangeLevel={setAiLevel}
               onChangePersonality={setAiPersonality}
-              onProtest={handleProtest}
               isEngineThinking={isAITinking}
               onRecompileCEngine={handleRecompileCEngine}
               cEngineStatus={cEngineStatus}
@@ -295,6 +264,16 @@ export function App() {
           </div>
         </div>
       </div>
+
+      {/* Footer */}
+      <footer className="w-full text-center py-6 border-t border-slate-900 text-xs font-mono-code text-slate-500 space-y-1.5 mt-10">
+        <p className="text-slate-300 font-semibold tracking-wide">
+          Powered By <span className="text-indigo-400 font-bold">UgaChatBot</span>
+        </p>
+        <p className="text-slate-600">
+          © 2026 ekh0902. All rights reserved.
+        </p>
+      </footer>
     </div>
   );
 }

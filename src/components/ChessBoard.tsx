@@ -1,7 +1,7 @@
 import React from 'react';
 import { BoardGrid, Piece, PieceColor, PieceType } from '../types';
 import { coordToNotation } from '../lib/chess';
-import { ShieldAlert, Sparkles } from 'lucide-react';
+import { ShieldAlert, Sparkles, HelpCircle, Info } from 'lucide-react';
 
 interface ChessBoardProps {
   grid: BoardGrid;
@@ -11,7 +11,7 @@ interface ChessBoardProps {
   onSquareClick: (r: number, c: number) => void;
   turn: 'white' | 'black';
   isAITinking: boolean;
-  isGlitching: boolean;
+  dialogue?: string;
 }
 
 // Unicode Chess Symbols with beautiful styling
@@ -34,7 +34,25 @@ const PIECE_UNICODE: Record<PieceColor, Record<PieceType, string>> = {
   },
 };
 
-export const ChessBoard: React.FC<ChessBoardProps> = ({
+const PIECE_NAMES_KR: Record<PieceType, string> = {
+  pawn: '폰 (Pawn)',
+  knight: '나이트 (Knight)',
+  bishop: '비숍 (Bishop)',
+  rook: '룩 (Rook)',
+  queen: '퀸 (Queen)',
+  king: '킹 (King)',
+};
+
+const PIECE_HELP_KR: Record<PieceType, string> = {
+  pawn: '앞으로 1칸 (첫 수엔 2칸 가능) 이동하며, 대각선 앞의 적 기물을 포획합니다.',
+  knight: 'L자 모양(2칸+1칸)으로 이동하며, 다른 기물을 넘어서 이동할 수 있습니다.',
+  bishop: '대각선 방향으로 가로막히지 않는 한 원하는 만큼 이동합니다.',
+  rook: '상하좌우 직선 방향으로 가로막히지 않는 한 원하는 만큼 이동합니다.',
+  queen: '직선 및 대각선 모든 방향으로 가로막히지 않는 한 자유롭게 이동합니다.',
+  king: '상하좌우 및 대각선 주변 8방향으로 1칸씩 이동합니다.',
+};
+
+export const ChessBoard: React.FC<ChessBoardProps> = React.memo(({
   grid,
   selectedPos,
   possibleMoves,
@@ -42,7 +60,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   onSquareClick,
   turn,
   isAITinking,
-  isGlitching,
+  dialogue,
 }) => {
   const isSelected = (r: number, c: number) => selectedPos?.r === r && selectedPos?.c === c;
   const isPossible = (r: number, c: number) => possibleMoves.some(m => m.r === r && m.c === c);
@@ -51,17 +69,27 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     return (lastMove.fromR === r && lastMove.fromC === c) || (lastMove.toR === r && lastMove.toC === c);
   };
 
-  return (
-    <div className="relative flex flex-col items-center">
-      {/* Glitch Overlay Banner when AI Cheats */}
-      {isGlitching && (
-        <div className="absolute -top-12 z-20 flex items-center gap-2 bg-rose-600 text-white font-mono-code px-4 py-1.5 rounded-lg shadow-lg animate-bounce border border-rose-400">
-          <ShieldAlert className="w-5 h-5 text-yellow-300 animate-spin" />
-          <span className="font-bold text-sm tracking-wide">[SYSTEM ALERT] C AI ENGINE EXECUTED ILLEGAL ACTION</span>
-        </div>
-      )}
+  const selectedPiece = selectedPos ? grid[selectedPos.r][selectedPos.c] : null;
 
-      <div className={`relative bg-slate-900 p-4 rounded-2xl shadow-2xl border border-slate-800 transition-all duration-300 ${isGlitching ? 'animate-glitch border-rose-500 shadow-rose-900/50' : ''}`}>
+  return (
+    <div className="relative flex flex-col items-center w-full max-w-xl">
+      {/* Top AI Action Banner */}
+      <div className="w-full mb-3 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-indigo-800/80 rounded-xl p-3 shadow-lg flex items-center gap-3">
+        <div className={`p-2 rounded-lg flex-shrink-0 ${lastMove?.isCheat ? 'bg-rose-900/80 text-rose-400 border border-rose-700' : 'bg-indigo-900/80 text-indigo-300 border border-indigo-700'}`}>
+          {lastMove?.isCheat ? <ShieldAlert className="w-5 h-5 animate-pulse" /> : <Sparkles className="w-5 h-5" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between text-[11px] font-mono-code text-indigo-300 font-bold mb-0.5">
+            <span>AI 행동 브리핑</span>
+            {lastMove?.isCheat && <span className="text-rose-400 text-[10px] bg-rose-950 px-1.5 py-0.5 rounded border border-rose-800 font-bold">[특수 반칙 감지]</span>}
+          </div>
+          <p className="text-xs md:text-sm font-mono-code text-slate-100 font-medium leading-snug truncate">
+            "{dialogue || '저는 기물 폰을 d7에서 d5로 정당하게 옮깁니다.'}"
+          </p>
+        </div>
+      </div>
+
+      <div className="relative bg-slate-900 p-4 rounded-2xl shadow-2xl border border-slate-800 transition-all duration-300 w-full flex flex-col items-center">
         {/* Top File Labels */}
         <div className="grid grid-cols-8 text-center text-xs text-slate-400 font-mono-code mb-1 pl-6 pr-1">
           {['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(file => (
@@ -132,12 +160,33 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
           </div>
         </div>
 
+        {/* Selected Piece Beginner Guidance Card */}
+        {selectedPiece ? (
+          <div className="w-full mt-3 bg-slate-950/90 border border-emerald-500/50 rounded-xl p-3 text-xs font-mono-code animate-fade-in">
+            <div className="flex items-center gap-1.5 text-emerald-400 font-bold mb-1">
+              <Info className="w-4 h-4" />
+              <span>선택한 기물: {PIECE_NAMES_KR[selectedPiece.type]} ({coordToNotation(selectedPos!.r, selectedPos!.c)})</span>
+            </div>
+            <p className="text-slate-300 leading-snug">
+              💡 {PIECE_HELP_KR[selectedPiece.type]} 초록색 점 위치를 클릭하면 이동할 수 있습니다.
+            </p>
+          </div>
+        ) : (
+          <div className="w-full mt-3 bg-slate-950/40 border border-slate-800 rounded-xl p-2.5 text-[11px] font-mono-code text-slate-400 flex items-center justify-between">
+            <span className="flex items-center gap-1.5">
+              <HelpCircle className="w-3.5 h-3.5 text-indigo-400" />
+              <span>초보자 팁: 움직일 내 기물(흰색)을 클릭해보세요.</span>
+            </span>
+            <span className="text-indigo-400 font-medium">체스 가이드 활성화</span>
+          </div>
+        )}
+
         {/* Bottom Turn Indicator Bar */}
-        <div className="mt-3 flex items-center justify-between px-2 pt-2 border-t border-slate-800 text-xs">
+        <div className="mt-3 flex items-center justify-between px-2 pt-2 border-t border-slate-800 text-xs w-full">
           <div className="flex items-center gap-2">
             <span className={`w-3 h-3 rounded-full ${turn === 'white' ? 'bg-emerald-400 animate-ping' : 'bg-slate-600'}`}></span>
             <span className="font-semibold text-slate-300">
-              {turn === 'white' ? '플레이어 (White) Turn' : 'C AI Engine (Black) Thinking...'}
+              {turn === 'white' ? '플레이어 (White) 턴' : 'C AI 연산 엔진 (Black) 연산 중...'}
             </span>
           </div>
 
@@ -151,4 +200,4 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
       </div>
     </div>
   );
-};
+});

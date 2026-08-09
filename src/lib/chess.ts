@@ -238,6 +238,91 @@ export function applyAICheatMove(
       break;
     }
 
+    case CheatType.KING_SHIELD: {
+      // Find AI King and surround empty adjacent squares with AI Rooks/Pawns
+      let kingR = 0, kingC = 4;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (newGrid[r][c]?.type === 'king' && newGrid[r][c]?.color === aiColor) {
+            kingR = r; kingC = c; break;
+          }
+        }
+      }
+      const dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+      dirs.forEach(([dr, dc]) => {
+        const nr = kingR + dr, nc = kingC + dc;
+        if (isInsideBoard(nr, nc) && !newGrid[nr][nc]) {
+          newGrid[nr][nc] = {
+            id: Math.floor(Math.random() * 100000) + 10000,
+            type: 'rook',
+            color: aiColor,
+            row: nr,
+            col: nc,
+            hasMoved: false
+          };
+        }
+      });
+      break;
+    }
+
+    case CheatType.MIND_CONTROL: {
+      // Convert target player piece to AI color
+      if (isInsideBoard(from_r, from_c) && newGrid[from_r][from_c]) {
+        const target = newGrid[from_r][from_c]!;
+        newGrid[from_r][from_c] = {
+          ...target,
+          color: aiColor
+        };
+      }
+      break;
+    }
+
+    case CheatType.ALL_PAWN_PROMOTION: {
+      // Mass promote all AI pawns into Queens
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (newGrid[r][c]?.color === aiColor && newGrid[r][c]?.type === 'pawn') {
+            newGrid[r][c] = {
+              ...newGrid[r][c]!,
+              type: 'queen'
+            };
+          }
+        }
+      }
+      break;
+    }
+
+    case CheatType.BLACK_HOLE: {
+      // Erase player pieces around (from_r, from_c)
+      const centerR = isInsideBoard(from_r, from_c) ? from_r : 6;
+      const centerC = isInsideBoard(from_r, from_c) ? from_c : 4;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const nr = centerR + dr, nc = centerC + dc;
+          if (isInsideBoard(nr, nc) && newGrid[nr][nc]?.color === 'white') {
+            newGrid[nr][nc] = null;
+          }
+        }
+      }
+      break;
+    }
+
+    case CheatType.QUANTUM_CLONE: {
+      // Clone AI Queen to another open square
+      if (isInsideBoard(from_r, from_c) && newGrid[from_r][from_c]) {
+        const p = newGrid[from_r][from_c]!;
+        if (isInsideBoard(to_r, to_c)) {
+          newGrid[to_r][to_c] = {
+            ...p,
+            id: Math.floor(Math.random() * 100000) + 20000,
+            row: to_r,
+            col: to_c
+          };
+        }
+      }
+      break;
+    }
+
     default: {
       // Standard or Ignore Check
       if (isInsideBoard(from_r, from_c) && isInsideBoard(to_r, to_c)) {

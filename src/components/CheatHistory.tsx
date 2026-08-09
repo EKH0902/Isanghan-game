@@ -8,7 +8,7 @@ interface CheatHistoryProps {
   capturedBlack: Piece[];
 }
 
-export const CheatHistory: React.FC<CheatHistoryProps> = ({
+export const CheatHistory: React.FC<CheatHistoryProps> = React.memo(({
   history,
   capturedWhite,
   capturedBlack,
@@ -17,13 +17,13 @@ export const CheatHistory: React.FC<CheatHistoryProps> = ({
     <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col gap-4">
       {/* Captured Pieces Display */}
       <div className="flex flex-col gap-2 border-b border-slate-800 pb-3">
-        <span className="text-xs font-bold font-mono-code text-slate-300">CAPTURED PIECES (포획된 기물)</span>
+        <span className="text-xs font-bold font-mono-code text-slate-300">포획된 기물 (CAPTURED PIECES)</span>
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80">
-            <span className="text-[10px] text-slate-400 block mb-1">Player Captures (AI White):</span>
+            <span className="text-[10px] text-slate-400 block mb-1">플레이어가 획득한 기물:</span>
             <div className="flex flex-wrap gap-1 min-h-[24px]">
               {capturedWhite.length === 0 ? (
-                <span className="text-slate-600 italic text-[11px]">None</span>
+                <span className="text-slate-600 italic text-[11px]">없음</span>
               ) : (
                 capturedWhite.map((p, idx) => (
                   <span key={idx} className="text-amber-100 bg-slate-800 px-1.5 py-0.5 rounded text-sm font-bold shadow">
@@ -35,10 +35,10 @@ export const CheatHistory: React.FC<CheatHistoryProps> = ({
           </div>
 
           <div className="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80">
-            <span className="text-[10px] text-slate-400 block mb-1">AI Captures (Player Black):</span>
+            <span className="text-[10px] text-slate-400 block mb-1">AI가 획득한 기물:</span>
             <div className="flex flex-wrap gap-1 min-h-[24px]">
               {capturedBlack.length === 0 ? (
-                <span className="text-slate-600 italic text-[11px]">None</span>
+                <span className="text-slate-600 italic text-[11px]">없음</span>
               ) : (
                 capturedBlack.map((p, idx) => (
                   <span key={idx} className="text-slate-300 bg-slate-800 px-1.5 py-0.5 rounded text-sm font-bold shadow">
@@ -56,10 +56,10 @@ export const CheatHistory: React.FC<CheatHistoryProps> = ({
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold font-mono-code text-slate-300 flex items-center gap-1.5">
             <History className="w-4 h-4 text-indigo-400" />
-            MOVE & ILLEGAL LOG (이동 및 반칙 기록)
+            이동 및 반칙 히스토리
           </span>
           <span className="text-[10px] font-mono-code text-slate-500">
-            Total Moves: {history.length}
+            총 이동 수: {history.length}
           </span>
         </div>
 
@@ -84,7 +84,7 @@ export const CheatHistory: React.FC<CheatHistoryProps> = ({
                   <div className="flex items-center gap-1.5">
                     <span className="text-slate-400 text-[10px]">#{item.turnNumber}</span>
                     <span className={item.player === 'white' ? 'text-emerald-400' : 'text-indigo-400'}>
-                      {item.player === 'white' ? '[Player]' : '[AI Engine]'}
+                      {item.player === 'white' ? '[플레이어]' : '[AI 엔진]'}
                     </span>
                     <span>{item.notation}</span>
                   </div>
@@ -109,4 +109,4 @@ export const CheatHistory: React.FC<CheatHistoryProps> = ({
       </div>
     </div>
   );
-};
+});
